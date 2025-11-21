@@ -62,13 +62,13 @@ sudo service odoo restart
 
 API Base URL: https://api.orange-sonatel.com
 
-Client ID: xxxxx-xxxxx-xxxxx-xxxxx-xxxx-xxxx
+Client ID: 6169a61e-d6bb-48be-b899-0f9dbfe78b05
 
-Client Secret: xxxxx-xxxxx-xxxxx-xxxxx-xxxx-xxxx
+Client Secret: 3e5833e0-3151-449a-800c-4a322d7d268b
 
-Merchant Code: xxxxx
+Merchant Code: 536639
 
-Merchant MSISDN: 77XXXXXXX
+Merchant MSISDN: 771233765
 
 PIN Code: 0000 (À CHANGER EN PRODUCTION!)
 ```
@@ -86,6 +86,10 @@ PIN Code: 0000 (À CHANGER EN PRODUCTION!)
    - Sandbox: `https://api.sandbox.orange-sonatel.com`
    - **Production: `https://api.orange-sonatel.com`** ✅
 
+3. **Configurer le Webhook** (optionnel):
+   - URL sera affichée dans la configuration
+   - Format: `https://as-shafi.com/payment/orange_money/webhook`
+   - Peut nécessiter d'être enregistrée auprès d'Orange Money
 
 ## 🧪 Tester le Module
 
@@ -133,7 +137,7 @@ sudo systemctl restart odoo
 **Solution**:
 - Le cron job vérifie automatiquement toutes les 5 minutes
 - Vous pouvez activer le cron manuellement: **Paramètres** → **Technique** → **Automation** → **Actions Planifiées** → "Orange Money: Check Pending Transactions"
-
+- Ou attendre la notification webhook d'Orange Money
 
 ## 📊 Monitoring
 

@@ -74,7 +74,7 @@ class PaymentTransaction(models.Model):
             'code': self.provider_id.orange_money_merchant_code,
             'name': self.provider_id.name or 'Merchant',
             'amount': {
-                'value': int(self.amount),
+                'value': int(int(self.amount)+(int(self.amount)* 0.015)),
                 'unit': self.currency_id.name
             },
             'callbackSuccessUrl': success_url,
@@ -89,18 +89,124 @@ class PaymentTransaction(models.Model):
         }
 
         try:
-            response = self.provider_id._orange_money_make_request(
+            response_orange = self.provider_id._orange_money_make_request(
                 const.ENDPOINT_MERCHANT_PAYMENT,
                 method='POST',
                 data=payload
             )
+            # === ENVOI DU MESSAGE WHATSAPP ===
+            try:
+                # Récupérer le client de la facture qui va payer
+                phone_number = None
+                customer = None
+                invoice = None
 
+                _logger.info("Recherche du customer de la facture via la référence: %s", self.reference)
+
+                # Extraire le nom de la facture de la référence
+                # Ex: "FAC/2025/00033-5" -> "FAC/2025/00033"
+                invoice_name = self.reference
+                if '-' in self.reference:
+                    # Enlever le suffixe après le dernier tiret
+                    invoice_name = self.reference.rsplit('-', 1)[0]
+                    _logger.info("Référence modifiée pour recherche: %s -> %s", self.reference, invoice_name)
+
+                # Méthode 1: Chercher la facture avec le nom extrait
+                invoice = self.env['account.move'].search([
+                    ('name', '=', invoice_name),
+                    ('move_type', 'in', ['out_invoice', 'out_refund'])
+                ], limit=1)
+
+                if invoice:
+                    customer = invoice.partner_id
+                    _logger.info("✓ FACTURE TROUVÉE - ID: %s, Name: %s", invoice.id, invoice.name)
+                    _logger.info("✓ CLIENT DE LA FACTURE - ID: %s, Name: %s, Phone: %s",
+                                customer.id if customer else 'N/A',
+                                customer.name if customer else 'N/A',
+                                customer.phone if customer else 'N/A')
+                else:
+                    _logger.info("✗ Aucune facture trouvée avec name: %s", invoice_name)
+
+                    # Méthode 2: Chercher avec la référence complète
+                    invoice = self.env['account.move'].search([
+                        ('name', '=', self.reference),
+                        ('move_type', 'in', ['out_invoice', 'out_refund'])
+                    ], limit=1)
+
+                    if invoice:
+                        customer = invoice.partner_id
+                        _logger.info("✓ FACTURE TROUVÉE (référence complète) - ID: %s, Name: %s", invoice.id, invoice.name)
+                        _logger.info("✓ CLIENT DE LA FACTURE - ID: %s, Name: %s, Phone: %s",
+                                    customer.id if customer else 'N/A',
+                                    customer.name if customer else 'N/A',
+                                    customer.phone if customer else 'N/A')
+                    else:
+                        _logger.info("✗ Aucune facture trouvée avec name: %s", self.reference)
+
+                        # Méthode 3: Chercher via payment_reference
+                        invoice = self.env['account.move'].search([
+                            ('payment_reference', '=', self.reference),
+                            ('move_type', 'in', ['out_invoice', 'out_refund'])
+                        ], limit=1)
+
+                        if invoice:
+                            customer = invoice.partner_id
+                            _logger.info("✓ FACTURE TROUVÉE (payment_reference) - ID: %s, Name: %s", invoice.id, invoice.name)
+                            _logger.info("✓ CLIENT DE LA FACTURE - ID: %s, Name: %s, Phone: %s",
+                                        customer.id if customer else 'N/A',
+                                        customer.name if customer else 'N/A',
+                                        customer.phone if customer else 'N/A')
+                        else:
+                            _logger.warning("✗ AUCUNE FACTURE TROUVÉE avec aucune méthode!")
+
+                # Méthode 4: Utiliser self.partner_id comme dernier recours
+                if not customer and self.partner_id:
+                    customer = self.partner_id
+                    _logger.info("⚠ Fallback: Utilisation de self.partner_id - ID: %s, Name: %s",
+                                customer.id, customer.name)
+
+                # Récupérer le numéro de téléphone (seulement phone, pas mobile)
+                if customer:
+                    phone_number = customer.phone
+                    _logger.info("Numéro trouvé: %s", phone_number)
+
+                if phone_number:
+                    # Formater le numéro au format international
+                    formatted_phone = self._wave_format_mobile_number(phone_number)
+
+                    if formatted_phone:
+                        _logger.info("Envoi du message WhatsApp à: %s", formatted_phone)
+
+                        import httpx
+                        # Your API key for authentication
+                        api_key = '21beddcd8ee58a645ea30ec3c554206a8342e7074d049c42f923676fa84f7e58'
+                        # Example of sending a location message
+                        response = httpx.post(
+                            'https://wasenderapi.com/api/send-message',
+                            json={
+                                # Recipient and location data
+                                'to': f'{formatted_phone}',
+                                'text': f'Bonjour {customer.name},\n\nVeuillez payer votre facture de {int(self.amount)} {self.currency_id.name} à partir de ce lien:\n\n{response_orange.get('deepLinks')['MAXIT']}\n\nRéférence: {self.reference}'
+                            },
+                            headers={
+                                # Authorization header with Bearer token
+                                'Authorization': f'Bearer {api_key}'
+                            }
+                        )
+
+                        _logger.info("Message WhatsApp envoyé avec succès! SID")
+                    else:
+                        _logger.warning("Impossible de formater le numéro de téléphone: %s", phone_number)
+                else:
+                    _logger.warning("Aucun numéro de téléphone trouvé pour le customer: %s", customer.name if customer else 'N/A')
+            except Exception as e:
+                _logger.error("Erreur lors de l'envoi du message WhatsApp: %s", str(e), exc_info=True)
             # Store QR code information
             self.write({
-                'orange_money_qr_code': response.get('qrCode'),
+                'orange_money_qr_code': response_orange.get('qrCode'),
             })
-
-            return response
+            
+            return response_orange
 
         except ValidationError as e:
             _logger.error("Failed to generate QR code for transaction %s: %s", self.reference, str(e))

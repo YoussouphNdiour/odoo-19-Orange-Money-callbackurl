@@ -10,11 +10,13 @@ This module integrates Orange Money payment gateway into Odoo for Senegal and We
 
 - **Complete Transaction Management**:
   - Real-time transaction status tracking
+  - Automatic status updates via webhooks
   - Manual transaction status checking
 
 - **Security**:
   - PIN code encryption using Orange Money's public key
   - OAuth 2.0 authentication
+  - Secure webhook validation
 
 - **Administrative Features**:
   - Easy configuration through Odoo interface
@@ -54,6 +56,14 @@ Visit [Orange Developer Portal](https://developers.orange-sonatel.com) and:
 4. Click "Test Connection" to verify your credentials
 5. Set the provider to "Enabled" and publish it
 
+### 3. Configure Webhook (Production Only)
+
+The webhook URL will be automatically generated and displayed in the configuration:
+```
+https://yourdomain.com/payment/orange_money/webhook
+```
+
+In production, you may need to register this webhook URL with Orange Money support.
 
 ## Usage
 
@@ -113,6 +123,7 @@ Visit [Orange Developer Portal](https://developers.orange-sonatel.com) and:
 
 1. Manually check transaction status from the transaction form
 2. Check if the customer completed the payment in Orange Money app
+3. Verify webhook URL is accessible (in production)
 4. Check cron job is running (runs every 5 minutes)
 
 ### QR Code Not Generated

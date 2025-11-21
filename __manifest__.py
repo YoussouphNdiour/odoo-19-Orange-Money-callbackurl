@@ -16,6 +16,7 @@ Features:
 - Merchant Payments
 - QR Code generation
 - Transaction status tracking
+- Webhook support for async notifications
 - Balance inquiry
 - Multiple currency support (XOF, etc.)
 
@@ -38,6 +39,6 @@ API Documentation: https://developers.orange-sonatel.com
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
     'license': 'LGPL-3',
-    'author': 'Youssouph NDIOUR',
+    'author': 'Odoo S.A.',
     'application': False,
 }

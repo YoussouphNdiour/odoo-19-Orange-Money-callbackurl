@@ -29,7 +29,7 @@ payment_orange_money/
 │
 ├── controllers/
 │   ├── __init__.py
-│   └── main.py                             
+│   └── main.py                             # Webhook & callback handlers (100+ lines)
 │
 ├── views/
 │   ├── payment_provider_views.xml          # Admin configuration views
@@ -72,10 +72,12 @@ payment_orange_money/
   - QR code generation
   - Cash-in operations
   - Status handling
+  - Webhook processing
   - Auto status checking
 
 ### Controllers (1)
 - ✅ `controllers/main.py` - Web endpoints
+  - Webhook receiver (`/payment/orange_money/webhook`)
   - Success callback (`/payment/orange_money/return`)
   - Cancel callback (`/payment/orange_money/cancel`)
 
@@ -127,6 +129,7 @@ payment_orange_money/
 ### Transaction Management
 - ✅ Create transactions
 - ✅ Process payments
+- ✅ Handle webhooks
 - ✅ Auto-check pending transactions
 - ✅ Status mapping (PENDING → SUCCESS → DONE)
 
@@ -290,6 +293,7 @@ Settings → Technical → Logging
 3. **Transaction Stuck in Pending**
    - Check cron is running
    - Manually refresh status
+   - Verify webhook URL
 
 4. **QR Code Not Generated**
    - Check merchant code
@@ -310,6 +314,7 @@ Settings → Technical → Logging
 - [ ] Change PIN from default `0000`
 - [ ] Switch to production URL
 - [ ] Test with real accounts
+- [ ] Register webhook URL
 - [ ] Enable monitoring
 - [ ] Set up backups
 
@@ -332,7 +337,11 @@ Settings → Technical → Logging
 - **Check Pending Transactions**: Runs every 5 minutes
 - Can be modified: Settings → Technical → Automation → Scheduled Actions
 
-
+### Webhooks
+- Endpoint: `/payment/orange_money/webhook`
+- Type: JSON
+- Method: POST
+- Auth: Public (no authentication required)
 
 ---
 

@@ -5,8 +5,8 @@
 Based on the information you provided, here are your Orange Money API credentials:
 
 ### API Credentials
-- **Client ID**: `6669a66e-d6bb-48be-b199-0f7dbfe78b05`
-- **Client Secret**: `3e5833e0-3151-449a-800c-4a324d7d268b`
+- **Client ID**: `6169a61e-d6bb-48be-b899-0f9dbfe78b05`
+- **Client Secret**: `3e5833e0-3151-449a-800c-4a322d7d268b`
 
 ### Merchant Information
 - **Merchant Code**: `536639`
@@ -39,13 +39,13 @@ Based on the information you provided, here are your Orange Money API credential
 
    API Base URL: https://api.sandbox.orange-sonatel.com
 
-   Client ID: 6169a67e-d6bb-48be-b895-0f9dbfe78b07
+   Client ID: 6169a61e-d6bb-48be-b899-0f9dbfe78b05
 
-   Client Secret: 4e5833e0-3151-449a-800c-4a322d7d868b
+   Client Secret: 3e5833e0-3151-449a-800c-4a322d7d268b
 
-   Merchant Code: XXXXXX
+   Merchant Code: 536639
 
-   Merchant MSISDN: 77XXXXXXX
+   Merchant MSISDN: 771233765
 
    PIN Code: 0000
    ```
@@ -67,7 +67,7 @@ Based on the information you provided, here are your Orange Money API credential
 #### Option B: Test with Direct Payment
 
 1. Same as above, but select "Orange Money Direct"
-2. Enter a test Orange Money number (e.g., 77XXXXXXX)
+2. Enter a test Orange Money number (e.g., 771233765)
 3. The system will initiate a direct payment request
 
 ### 4. Verify Transaction
@@ -120,7 +120,27 @@ This will return test phone numbers with their PINs that you can use for testing
 2. **Secure Your Credentials**: Never commit API credentials to version control
 3. **Use Environment Variables**: Store credentials in Odoo's system parameters or environment variables
 4. **Enable HTTPS**: Ensure your Odoo instance uses HTTPS in production
+5. **Register Webhook**: Contact Orange Money support to register your webhook URL
 
+### Production Checklist:
+
+- [ ] Change default PIN code
+- [ ] Update API Base URL to production: `https://api.orange-sonatel.com`
+- [ ] Test with real Orange Money accounts
+- [ ] Register webhook URL with Orange Money
+- [ ] Enable proper logging and monitoring
+- [ ] Set up backup and failover procedures
+- [ ] Verify all transactions in a test environment first
+
+---
+
+## Webhook URL
+
+Your webhook URL (to be registered with Orange Money):
+
+```
+https://yourodoodomain.com/payment/orange_money/webhook
+```
 
 **Note**: Replace `yourodoodomain.com` with your actual Odoo domain.
 
@@ -132,6 +152,7 @@ This will return test phone numbers with their PINs that you can use for testing
 ✅ **Merchant Payment**: Accept payments via QR code
 ✅ **Transaction Status**: Check payment status
 ✅ **Balance Inquiry**: Check account balance
+✅ **Webhook Notifications**: Receive real-time payment updates
 
 ---
 
@@ -157,6 +178,7 @@ This will return test phone numbers with their PINs that you can use for testing
 **Possible causes**:
 - Customer didn't complete payment
 - Network issues
+- Webhook not received
 
 **Solutions**:
 - Wait a few minutes (auto-check runs every 5 minutes)
